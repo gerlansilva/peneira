@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peneira</title>
+<meta name="claude:search" content="Peneira, leitor de artigos. Solte PDFs e a página separa o resumo, as palavras-chave e as referências no formato da coluna References da Scopus. Tudo pode ser corrigido na tela. Baixa md e csv. Extrator de referências.">
+<style>
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/lato@5/400.css");
+:root{--bg:#f6f5fc;--card:#fff;--fg:#222b46;--mu:#666e87;--ln:#e6e4f2;--ac:#5b2be0;--tint:#f0ecfd;--warn:#d99a00;--navy:#222b46;--sun:#ffcc43}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161c2e;--card:#222b46;--fg:#eef0f8;--mu:#a7aec6;--ln:#353f5e;--ac:#b79bff;--tint:#313a5c;--warn:#ffcc43}}
+:root[data-theme=dark]{--bg:#161c2e;--card:#222b46;--fg:#eef0f8;--mu:#a7aec6;--ln:#353f5e;--ac:#b79bff;--tint:#313a5c;--warn:#ffcc43}
+.c0{--c:#9b59d9}.c1{--c:#7562da}.c2{--c:#4a55a8}.c3{--c:#ffcc43;--on:#222b46}
+*{box-sizing:border-box;font-weight:400}
+body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.6 Lato,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:1180px;margin:0 auto;padding:14px 16px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i{display:inline-flex}
+button,.btn{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--card);border-radius:999px;padding:7px 14px;display:inline-flex;gap:7px;align-items:center}
+button:hover,.btn:hover{background:var(--tint)} [hidden]{display:none!important}
+button:focus-visible,.btn:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header .btn.main{background:var(--sun);border-color:var(--sun);color:var(--navy)} header .btn.main:hover{background:#ffd866}
+.tools .main{background:var(--ac);border-color:var(--ac);color:var(--card)} .tools .main:hover{background:var(--ac);filter:brightness(1.1)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:22px;padding:12px 16px;margin-bottom:14px}
+header button,header .btn{background:transparent;color:#fff;border-color:#ffffff38} header button:hover{background:#ffffff1c}
+header #st,header .check,header .brand small{color:#c3c9dd}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;line-height:1.25}
+.logo{width:38px;height:38px;border-radius:12px;background:#7562da;color:#fff;display:grid;place-items:center} .logo svg{width:26px;height:26px}
+.brand b{display:block;font-size:19px} .brand small{display:block;font-size:12px;color:var(--mu)}
+#st{color:var(--mu);font-size:13px}
+.check{display:inline-flex;gap:6px;align-items:center;color:var(--mu);font-size:13px;cursor:pointer}
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+aside{position:sticky;top:12px} .side{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;padding:0 12px 6px}
+#list{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 130px);overflow:auto}
+.item{border-radius:16px;padding:10px 14px;text-align:left;display:block;flex:none;background:var(--card)}
+.item.sel{border-color:var(--ac);background:var(--tint)}
+.item .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.item .f{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.found{display:flex;gap:10px;margin-top:6px} .found .i{color:var(--ln)} .found .i.on{color:var(--c)} .found .i.on.c3{color:var(--warn)} .found svg{width:15px;height:15px}
+#view{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:18px 22px;min-height:60vh}
+.head{display:flex;gap:6px;align-items:flex-start} h1{flex:1;min-width:0;font-size:19px;line-height:1.4;margin:2px 0 0}
+.head button,.act button{padding:7px}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.tab{flex-direction:column;align-items:flex-start;gap:0;border:0;border-radius:20px;padding:11px 14px;text-align:left;min-width:0;background:color-mix(in srgb,var(--c) 13%,var(--card))}
+.tab:hover{background:color-mix(in srgb,var(--c) 24%,var(--card))}
+.tab .k{display:flex;gap:7px;align-items:center;font-size:12.5px} .tab .k::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c)} .tab .k .i{display:none}
+.tab .num{font-size:25px;line-height:1.35;font-variant-numeric:tabular-nums}
+.tab .note{font-size:11.5px;color:var(--mu);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab.sel,.tab.sel:hover{background:var(--c);color:var(--on,#fff)} .tab.sel .k::before{background:currentColor} .tab.sel .note{color:inherit;opacity:.85}
+h2{font-size:12px;color:var(--mu);margin:16px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.txt{margin:0;max-width:72ch;min-height:3em}
+[contenteditable]{border-radius:8px;outline:none} [contenteditable]:hover{background:var(--tint)} [contenteditable]:focus{box-shadow:0 0 0 2px var(--ac)}
+.meta{margin-top:8px} .meta .f{display:grid;grid-template-columns:110px minmax(0,1fr) 30px;gap:12px;align-items:baseline;border-bottom:1px solid var(--ln);padding:8px 0}
+.meta .f>span{font-size:12px;color:var(--mu)} .val{min-height:22px;overflow-wrap:anywhere;padding:0 6px} .val:empty::after{content:'—';color:var(--mu)} .val.fixed:hover{background:none}
+.row{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu);margin:14px 0 4px}
+select{font:inherit;font-size:13px;width:100%;border:1px solid var(--ln);border-radius:12px;padding:7px;background:var(--card);color:var(--fg)}
+.file{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
+.kw{display:flex;flex-wrap:wrap;gap:8px} .chip{background:color-mix(in srgb,#9b59d9 16%,var(--card));border-radius:999px;padding:3px 13px;min-width:42px} .chip.add{border:1px dashed var(--ln);background:transparent;justify-content:center}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px} .tools .n{margin-right:auto;font-size:12px;color:var(--mu)} .tools button{padding:4px 12px;font-size:13px} .tools svg{width:15px;height:15px} .tools .sel{background:var(--tint);border-color:var(--ac)}
+ol{margin:6px 0 0;padding-left:28px} li{padding:10px 0;border-bottom:1px solid var(--ln);overflow-wrap:anywhere} li::marker{color:var(--mu);font-size:12px}
+li>div:first-child{display:inline-block;vertical-align:top;width:calc(100% - 110px)} li.v::marker{color:var(--warn)} li.v>div:first-child{border-left:3px solid var(--warn);padding-left:9px} li.done>div:first-child{color:var(--mu)}
+.act{display:inline-flex;gap:2px;width:108px;justify-content:flex-end;vertical-align:top} .act button{border-color:transparent;background:transparent;color:var(--mu)} .act .on{color:var(--card);background:var(--ac)}
+.o{display:none;color:var(--mu);font-size:13px;margin-top:4px} ol.orig .o{display:block}
+.tag{display:inline-block;font-size:12px;color:var(--ac);background:var(--tint);border-radius:999px;padding:1px 10px;margin-top:4px}
+.sug{display:flex;gap:6px;align-items:center;background:var(--tint);border-radius:14px;padding:4px 6px 4px 12px;margin-top:6px;font-size:13px} .sug span{flex:1;min-width:0} .sug button{padding:5px}
+.drop{display:none}
+#app.empty .cols{display:none}
+#app.empty .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;min-height:52vh;background:var(--card);border:1.5px dashed var(--ln);border-radius:22px;cursor:pointer}
+.drop>svg{width:48px;height:48px;color:var(--ac)} .what svg{color:var(--ac)}
+.what{display:flex;flex-wrap:wrap;justify-content:center;gap:8px} .what span{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--ln);border-radius:999px;padding:5px 14px;color:var(--mu);font-size:13px} .what svg{width:15px;height:15px}
+#app.over .drop,#app.over #view{border-color:var(--ac);background:var(--tint)}
+@media(max-width:760px){.cols{grid-template-columns:1fr} aside{position:static} #list{max-height:200px} .bar{grid-template-columns:repeat(2,minmax(0,1fr))} #view{padding:14px} .meta .f{grid-template-columns:80px minmax(0,1fr) 30px}}
+.pin{padding:5px;border-color:transparent;background:transparent;color:var(--mu);justify-self:end} .pin svg{width:15px;height:15px} h2 .pin{margin-left:6px;vertical-align:middle}
+.lookup{margin-top:12px;font-size:13px;padding:5px 14px}
+.viewer{position:fixed;top:10px;right:10px;bottom:10px;width:min(620px,calc(100% - 20px));background:var(--card);border:1px solid var(--ln);border-radius:20px;box-shadow:0 12px 40px #0004;display:flex;flex-direction:column;z-index:9;overflow:hidden}
+.vh{display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 10px;border-bottom:1px solid var(--ln)} .vh .n{font-size:13px;color:var(--mu)} .vh button{padding:2px 12px} .vh button:first-child{margin-left:auto} .vh button:last-child{margin-left:auto} .vh button:disabled{opacity:.35}
+.vb{flex:1;overflow:auto;padding:10px} .pg{position:relative;width:max-content;margin:0 auto} .pg canvas{display:block;border-radius:6px}
+.hl{position:absolute;background:#ffd43b;opacity:.45;mix-blend-mode:multiply;border-radius:3px;pointer-events:none}
+</style></head><body><div id="app" class="empty">
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8c0 4 4 7 9 7s9-3 9-7M8 8h.01M12 9h.01M15 7h.01M9 18v1M12 19v2M15 18v1"/></svg></span><span><b>Peneira</b><small>Metadados de artigos</small></span></div>
+<span id="st" aria-live="polite"></span>
+<label id="swapbox" class="check" hidden><input id="swap" type="checkbox">PDF substitui</label>
+<button id="sheet"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg><span>Planilha</span></button>
+<input id="s" type="file" accept=".csv,text/csv" hidden>
+<button id="report" hidden><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>Relatório</button>
+<button id="csv" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg>CSV</button>
+<label class="btn main" for="f"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>PDF</label></header>
+<input id="f" type="file" accept="application/pdf" multiple hidden>
+<label class="drop" for="f"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 18v-6m-3 3 3-3 3 3"/></svg><span>Solte os PDFs aqui</span>
+<span class="what"><span><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 10h3M8 14h8M14 10h2"/></svg>Título</span><span><svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h14M5 18h9"/></svg>Resumo</span><span><svg viewBox="0 0 24 24"><path d="M4 12V5h7l9 9-7 7zM8 9h.01"/></svg>Palavras-chave</span><span><svg viewBox="0 0 24 24"><path d="M6 4h13v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 18a2 2 0 0 1 2-2h13"/></svg>Referências</span></span></label>
+<div class="cols"><aside><div class="side"><span>Artigos</span><span id="total"></span></div><nav id="list"></nav></aside><main id="view"></main></div>
+</div><script type="module" src="app.js"></script></body></html>
